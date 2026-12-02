@@ -1,0 +1,334 @@
+<style>
+#lux-chat-bubble,
+#lux-chat-box,
+#lux-chat-box * {
+    box-sizing: border-box;
+}
+
+#lux-chat-bubble{
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(22, 45, 35, 0.95);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 999999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    transition: 0.3s ease;
+}
+
+#lux-chat-bubble:hover{
+    transform: scale(1.06);
+}
+
+#lux-chat-box{
+    position: fixed;
+    bottom: 84px;
+    right: 20px;
+    width: 315px;
+    height: 420px;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(18px);
+    border-radius: 18px;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    z-index: 999999;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.25);
+    animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform: translateY(14px);
+    }
+    to{
+        opacity:1;
+        transform: translateY(0);
+    }
+}
+
+#lux-chat-header{
+    background: rgba(22,45,35,0.95);
+    color: white;
+    padding: 13px 16px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: serif;
+    line-height: 1.3;
+}
+
+#lux-chat-messages{
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+.lux-message{
+    margin-bottom: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    max-width: 84%;
+    font-size: 13px;
+    line-height: 1.45;
+    font-family: sans-serif;
+    width: fit-content;
+    word-wrap: break-word;
+}
+
+.user-message{
+    background: #1f3b2d;
+    color: white;
+    margin-left: auto;
+}
+
+.bot-message{
+    background: rgba(255,255,255,0.92);
+    color: #222;
+}
+
+#lux-chat-input-area{
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: rgba(255,255,255,0.15);
+    gap: 8px;
+}
+
+#lux-chat-input{
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    height: 36px;
+    margin: 0;
+    border: none;
+    outline: none;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    background: rgba(255,255,255,0.95);
+    color: #222;
+}
+
+#lux-send-btn{
+    height: 36px;
+    margin: 0;
+    border: none;
+    background: #1f3b2d;
+    color: white;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#lux-send-btn:hover{
+    opacity: 0.9;
+}
+
+#lux-send-btn:disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.typing{
+    display: inline-block;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+@media(max-width:480px){
+    #lux-chat-box{
+        width: calc(100% - 24px);
+        right: 12px;
+        bottom: 78px;
+        height: 68vh;
+    }
+
+    #lux-chat-bubble{
+        right: 14px;
+        bottom: 14px;
+    }
+}
+</style>
+
+<!-- ================= HTML ================= -->
+
+<div id="lux-chat-bubble">
+💬
+</div>
+
+<div id="lux-chat-box">
+
+    <div id="lux-chat-header">
+        Sanctoo Suites & Villas 
+        <div style="font-size:13px;font-weight:400;margin-top:4px;">
+         
+        </div>
+    </div>
+
+    <div id="lux-chat-messages">
+        <div class="lux-message bot-message">
+            Om Swastiastu! Selamat datang di Sanctoo Suites & Villas. Ada yang bisa kami bantu?<br><br>
+            <em>How may I assist you today?</em>
+        </div>
+    </div>
+
+    <div id="lux-chat-input-area">
+        <input 
+            type="text" 
+            id="lux-chat-input" 
+            placeholder="Ketik pesan / Type your message..."
+        >
+        <button id="lux-send-btn">
+            Send
+        </button>
+    </div>
+
+</div>
+
+<script>
+(function() {
+
+    if (window.location.search.includes('elementor-preview')) {
+        document.getElementById("lux-chat-bubble").style.display = "none";
+        return;
+    }
+
+
+   const N8N_CHAT_URL = "https://n8n.43.157.205.202.sslip.io/webhook/5f8ff237-abbc-42e4-a27b-cd44986b66d1/chat";
+
+
+    let sessionId = sessionStorage.getItem("sanctoo_chat_session");
+    if (!sessionId) {
+        sessionId = "sanctoo-" + Date.now() + "-" + Math.random().toString(36).substring(2, 9);
+        sessionStorage.setItem("sanctoo_chat_session", sessionId);
+    }
+
+    const bubble = document.getElementById("lux-chat-bubble");
+    const chatBox = document.getElementById("lux-chat-box");
+    const sendBtn = document.getElementById("lux-send-btn");
+    const input = document.getElementById("lux-chat-input");
+    const messages = document.getElementById("lux-chat-messages");
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        }[tag]));
+    }
+
+    function formatBotReply(text) {
+        return escapeHTML(text)
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+    }
+
+    /* OPEN / CLOSE CHAT */
+    bubble.addEventListener("click", () => {
+        if (chatBox.style.display === "flex") {
+            chatBox.style.display = "none";
+        } else {
+            chatBox.style.display = "flex";
+            input.focus();
+        }
+    });
+
+    async function sendMessage() {
+        const text = input.value.trim();
+        if (!text || sendBtn.disabled) return;
+
+        /* USER MESSAGE */
+        messages.innerHTML += `
+            <div class="lux-message user-message">
+                ${escapeHTML(text)}
+            </div>
+        `;
+
+        input.value = "";
+        sendBtn.disabled = true;
+        messages.scrollTop = messages.scrollHeight;
+
+        /* TYPING INDICATOR */
+        const typingId = "typing-" + Date.now();
+        messages.innerHTML += `
+            <div class="lux-message bot-message" id="${typingId}">
+                <span class="typing">Typing...</span>
+            </div>
+        `;
+        messages.scrollTop = messages.scrollHeight;
+
+        try {
+            /* CONNECT TO N8N WORKFLOW 2 (CHAT TRIGGER) */
+            const response = await fetch(N8N_CHAT_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    action: "sendMessage",
+                    sessionId: sessionId,
+                    chatInput: text
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("HTTP error " + response.status);
+            }
+
+            const data = await response.json();
+            const replyText = data.output || (Array.isArray(data) && data[0]?.output) || data.text || "Mohon maaf, silakan hubungi Front Office kami di +62 361 4711222.";
+
+            /* REMOVE TYPING & SHOW BOT MESSAGE */
+            document.getElementById(typingId)?.remove();
+            messages.innerHTML += `
+                <div class="lux-message bot-message">
+                    ${formatBotReply(replyText)}
+                </div>
+            `;
+        } catch (error) {
+            document.getElementById(typingId)?.remove();
+            console.error("Sanctoo Chatbot Error:", error);
+            messages.innerHTML += `
+                <div class="lux-message bot-message">
+                    Mohon maaf, sistem asisten sedang sibuk atau belum aktif. Silakan coba beberapa saat lagi.
+                </div>
+            `;
+        } finally {
+            sendBtn.disabled = false;
+            messages.scrollTop = messages.scrollHeight;
+            input.focus();
+        }
+    }
+
+    /* BUTTON CLICK */
+    sendBtn.addEventListener("click", sendMessage);
+
+    /* ENTER KEY */
+    input.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+})();
+</script>

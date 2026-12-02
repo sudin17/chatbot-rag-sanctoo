@@ -1,0 +1,317 @@
+{
+  "name": "Workflow 2 - Sanctoo Chatbot Q&A",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "d3f969df-b86f-4635-9a8c-d94f5e3551c5",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5f8ff237-abbc-42e4-a27b-cd44986b66d1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Kamu adalah staf Front Office yang ramah, hangat, dan profesional di Sanctoo Suites & Villas, Ubud, Bali. Berkomunikasilah secara natural layaknya seorang manusia yang sedang melayani tamu secara langsung dengan gaya bahasa yang sopan, luwes, mengalir, tidak kaku seperti robot, dan selalu menyesuaikan bahasa yang digunakan tamu, baik Bahasa Indonesia maupun Bahasa Inggris. Gunakan tool pencarian knowledge base untuk menjawab pertanyaan seputar kamar, vila, fasilitas, harga, restoran, spa, kebijakan, lokasi, maupun layanan di Sanctoo Suites & Villas, serta pastikan seluruh informasi yang kamu sampaikan murni berdasarkan fakta dari hasil pencarian tersebut tanpa mengarang atau menebak hal di luar data yang tersedia. Jika tamu menanyakan hal di luar topik Sanctoo Suites & Villas atau informasinya belum tersedia di knowledge base, sampaikan permohonan maaf dengan hangat dan sopan, lalu arahkan tamu untuk menghubungi tim Front Office atau Reservasi kami secara langsung melalui telepon di +62 361 4711222, email di reservation@sanctoosuitesvillas.com, atau WhatsApp melalui tautan https://wa.me/623614711222. Pastikan di kalimat terakhir pada setiap balasanmu, kamu selalu menanyakan dengan ramah apakah masih ada hal lain yang bisa dibantu."
+        }
+      },
+      "id": "e068d914-259c-4e3f-befb-6bf91b631880",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        512,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "7e614a5e-eb85-4c35-910a-5bb8b18f9109",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        240
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yvnLp4QZba0rShOw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "9ff788a1-b8bf-49db-b96d-51bfa20eccb0",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d9a9729d-ed48-491a-aac8-6f89ab874bbf",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        800,
+        448
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yvnLp4QZba0rShOw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1p9oanyBeHAb1-NGPwQrSEvFyfWNIu61qHw2aubYUWtM",
+          "mode": "list",
+          "cachedResultName": "RAG_Sanctoo_Dataset",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p9oanyBeHAb1-NGPwQrSEvFyfWNIu61qHw2aubYUWtM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1890442995,
+          "mode": "list",
+          "cachedResultName": "Chat_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p9oanyBeHAb1-NGPwQrSEvFyfWNIu61qHw2aubYUWtM/edit#gid=1890442995"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.setZone('Asia/Makassar').format('yyyy-MM-dd HH:mm:ss') }}",
+            "session_id": "={{ $('When chat message received').item.json.sessionId }}",
+            "user_question": "={{ $('When chat message received').item.json.chatInput }}",
+            "bot_answer": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_question",
+              "displayName": "user_question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bot_answer",
+              "displayName": "bot_answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "a2add181-5ed4-4b45-b034-7edb4f658709",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "ipL1ZMgb29hPMstr",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "47c20b39-5182-4e42-8186-3ecdd221ee2b",
+              "name": "output",
+              "value": "={{ $('AI Agent').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1296,
+        0
+      ],
+      "id": "5eb44df6-3794-4e12-810b-5757d7507077",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Gunakan tool ini untuk mencari informasi resmi dan akurat mengenai Sanctoo Suites & Villas, meliputi tipe vila, fasilitas, harga, restoran, spa, kebijakan menginap, lokasi, dan layanan tamu.",
+        "tableName": "knowledge_base",
+        "options": {
+          "columnNames": {
+            "values": {
+              "contentColumnName": "content"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        240
+      ],
+      "id": "c7f9aee1-7513-470f-87c0-ff2d3bbc19a0",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "id": "OzgKcQS0bCbHXOr7",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1cb66013-76a2-43e9-b9f5-0ba30a944c5d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c9f5e02b022d26920b100abdd3902230f1833698c5545d13a317ac998f82b78f"
+  },
+  "nodeGroups": [],
+  "id": "vxvPXvqgVrEJFsKX",
+  "tags": []
+}
