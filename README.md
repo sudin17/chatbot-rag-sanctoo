@@ -16,7 +16,7 @@ Artefak lengkap penelitian skripsi meliputi naskah laporan, skema & cadangan dat
 * **Penulis:** Syamsuddin (NIM: 2201010029) — Prodi Informatika, INSTIKI Denpasar (2026)
 * **Pembimbing:** Dr. I Gede Totok Suryawan, S.Kom., M.T. & Maria Osmunda Eawea Monny, S.Pd., M.Hum.
 * **Live Demo (HTTPS):** [https://43.157.205.202.sslip.io](https://43.157.205.202.sslip.io)
-* **Naskah Skripsi (PDF):** [`docs/SKRIPSI_Sanctoo_RAG.pdf`](docs/SKRIPSI.pdf)
+* **Naskah Skripsi (PDF):** [`docs/SKRIPSI.pdf`](docs/SKRIPSI.pdf)
 * **Dataset (1.301 Q&A):** [`frontend/knowledge_base_sanctoo.csv`](frontend/knowledge_base_sanctoo.csv)
 
 ## Arsitektur & Peta File
