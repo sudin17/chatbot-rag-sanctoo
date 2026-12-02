@@ -1,31 +1,40 @@
 ﻿# Penerapan Metode RAG pada Chatbot AI untuk Layanan Front Office di Sanctoo Suites & Villas
 
-Repositori ini memuat artefak lengkap penelitian skripsi—mencakup naskah laporan, skema serta cadangan basis data vektor (`pgvector`), alur kerja otomasi (`n8n`), konfigurasi kontainer (`Docker`), dan kode antarmuka *widget* percakapan—untuk pengembangan asisten virtual berbasis **Retrieval-Augmented Generation (RAG)** pada layanan informasi Front Office **Sanctoo Suites & Villas** (Ubud, Bali).
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_17-pgvector_3072d-336791?style=flat-square)
+![n8n](https://img.shields.io/badge/Automation-n8n_Self--Hosted-EA4B71?style=flat-square)
+![Gemini](https://img.shields.io/badge/LLM_%26_Embedding-Google_Gemini-4285F4?style=flat-square)
+![Docker](https://img.shields.io/badge/Deployment-Docker_%2B_Caddy_HTTPS-2496ED?style=flat-square)
 
-## Identitas Penelitian
-* **Penulis:** Syamsuddin (NIM: 2201010029)
-* **Program Studi:** Informatika — Institut Bisnis dan Teknologi Indonesia (INSTIKI), Denpasar (2026)
-* **Dosen Pembimbing I:** Dr. I Gede Totok Suryawan, S.Kom., M.T.
-* **Dosen Pembimbing II:** Maria Osmunda Eawea Monny, S.Pd., M.Hum.
+Artefak lengkap penelitian skripsi meliputi naskah laporan, skema & cadangan database vektor (`pgvector`), alur kerja otomasi (`n8n`), konfigurasi `Docker`, dan *widget* percakapan untuk asisten virtual **Retrieval-Augmented Generation (RAG)** pada layanan Front Office **Sanctoo Suites & Villas** (Ubud, Bali).
 
----
+<p align="center">
+  <img src="assets/demo-chatbot.jpg" alt="Antarmuka Website dan Chat Widget Sanctoo Suites & Villas" width="880"><br>
+  <em>Tampilan landing page dan floating chat widget dwibahasa pada Sanctoo Suites & Villas</em>
+</p>
 
-## Arsitektur Sistem
+## Identitas & Tautan Cepat
+* **Penulis:** Syamsuddin (NIM: 2201010029) — Prodi Informatika, INSTIKI Denpasar (2026)
+* **Pembimbing:** Dr. I Gede Totok Suryawan, S.Kom., M.T. & Maria Osmunda Eawea Monny, S.Pd., M.Hum.
+* **Live Demo (HTTPS):** [https://43.157.205.202.sslip.io](https://43.157.205.202.sslip.io)
+* **Naskah Skripsi (PDF):** [`docs/SKRIPSI_Sanctoo_RAG.pdf`](docs/SKRIPSI_Sanctoo_RAG.pdf)
+* **Dataset (1.301 Q&A):** [`frontend/knowledge_base_sanctoo.csv`](frontend/knowledge_base_sanctoo.csv)
 
-1. **Knowledge Base & Logging:** Google Spreadsheet (`Knowledge_Base`, `Summary_Dashboard`, dan `Chat_Log`) berisi **1.301 pasangan tanya-jawab atomik dwibahasa** (651 Bahasa Indonesia & 650 Bahasa Inggris) pada 7 kategori (`greeting`, `general_info`, `room`, `facilities`, `services`, `experience`, dan `policy`).
-2. **Vector Database:** PostgreSQL 17 dengan ekstensi `pgvector` (dimensi vektor **3.072**) yang di-hosting secara mandiri (*self-hosted*) pada Docker dan dikelola melalui Adminer.
-3. **Workflow Automation (n8n):**
-   * *Workflow 1 (`01_sync_dataset_sheets_to_postgres.json`):* Membaca data dari Google Sheets, melakukan *batching* per 50 baris (*Loop Over Items*), mengonversi teks menjadi vektor 3.072 dimensi melalui API `gemini-embedding-001`, dan menyimpannya ke PostgreSQL dengan kueri *upsert* (`ON CONFLICT DO UPDATE`).
-   * *Workflow 2 (`02_sanctoo_chatbot_rag.json`):* Menangkap pesan dari *webhook* widget, melakukan pencarian kemiripan semantik (*Cosine Similarity*) pada `Postgres PGVector Store`, menjaga konteks sesi dengan *Simple Memory*, menghasilkan jawaban natural dengan **Google Gemini** disertai *system prompt guardrails* & kontak *fallback* resmi Front Office, serta mencatat riwayat percakapan otomatis ke Google Sheets.
-4. **Frontend & Reverse Proxy:** *Floating chat widget* (*Glassmorphism UI*) pada WordPress yang dilayani melalui *reverse proxy* Caddy dengan sertifikat SSL otomatis (HTTPS).
+## Arsitektur & Peta File
+1. **Sinkronisasi (*Workflow 1*):** Membaca 1.301 Q&A dwibahasa (651 ID & 650 EN, 7 kategori) dari Google Sheets (`Knowledge_Base`), *batching* per 50 baris (*Loop Over Items*), vektorisasi 3.072 dimensi via `gemini-embedding-001`, dan *upsert* ke PostgreSQL 17 (`pgvector`).
+2. **Interaksi RAG (*Workflow 2*):** Menangkap pesan *widget* via *Chat Trigger*, pencarian *Cosine Similarity* (`match_documents`, top-4 konteks), *Simple Memory*, jawaban dwibahasa `gemini-flash-lite-latest` dengan *guardrails* & *fallback* Front Office (`+62 361 4711222` / WhatsApp), serta *logging* ke `Chat_Log`.
+3. **Struktur Folder:** `assets/` (gambar antarmuka), `database/` (`schema.sql` & `backup_knowledge_base_sanctoo.sql`), `deployment/` (`docker-compose.yml`, `Caddyfile`, `.env.example`), `docs/` (PDF & DOCX skripsi), `frontend/` (`chatbot-widget.html` & 3 CSV), `workflows/` (2 file JSON n8n).
 
----
+## Parameter & Ringkasan Evaluasi
 
-## Ringkasan Hasil Evaluasi
+| Komponen / Pengujian | Konfigurasi / Indikator | Hasil / Keterangan |
+| :--- | :--- | :--- |
+| **Embedding & LLM** | `gemini-embedding-001` & `gemini-flash-lite-latest` | Vektor **3.072 dimensi**, top-4 *Cosine Similarity* |
+| **Black Box Testing** | 8 Skenario Fungsional Utama | **100% Valid** (RAG, memori, *fallback*, *auto-sync*, *log*) |
+| **Relevansi & Domain** | 10 Skenario *In-Domain* & *Out-of-Domain* | **100% Sesuai** (bebas halusinasi di luar domain hotel) |
+| **RAGAS Assessment** | *Faithfulness* / *Context Precision* / *Answer Relevancy* | **0,98** (`1,00` / `0,98` / `0,96`) |
+| **Usabilitas (Likert)** | 14 Pernyataan x 20 Responden (11 Staf, 9 Tamu) | **98,57%** (Skor 1.380/1.400 — **Sangat Layak**) |
 
-| Tahapan Pengujian | Indikator / Metrik | Hasil | Keterangan |
-| :--- | :--- | :---: | :--- |
-| **Black Box Testing** | 8 Skenario Fungsional Utama | **100% Valid** | Sapaan, RAG dwibahasa, memori sesi, *fallback*, *auto-sync*, dan *logging* berjalan sesuai rancangan |
-| **Uji Relevansi & Latensi** | 10 Skenario *In-Domain* & *Out-of-Domain* | **100% Sesuai** | Bebas halusinasi pada pertanyaan jebakan di luar domain hotel |
-| **RAGAS Assessment** | *Faithfulness* / *Context Precision* / *Answer Relevancy* | **0,98** | *Faithfulness*: `1,00` \| *Context Precision*: `0,98` \| *Answer Relevancy*: `0,96` |
-| **Usabilitas (Skala Likert)** | 14 Pernyataan × 20 Responden (11 Staf, 9 Tamu) | **98,57%** | Skor total 1.380 / 1.400 (**Kategori Sangat Layak**) |
+## Panduan Setup
+1. **Docker:** `cd deployment && cp .env.example .env && docker compose up -d`
+2. **Database:** `docker exec -i sanctoo_postgres psql -U sanctoo_admin -d sanctoo_rag < ../database/backup_knowledge_base_sanctoo.sql`
+3. **n8n & Widget:** Impor kedua `.json` di `workflows/` ke n8n (`https://n8n.43.157.205.202.sslip.io`), atur kredensial, klik **Publish**, lalu pasang `frontend/chatbot-widget.html` ke WordPress.
