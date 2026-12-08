@@ -5,7 +5,7 @@
 ![Gemini](https://img.shields.io/badge/LLM_%26_Embedding-Google_Gemini-4285F4?style=flat-square)
 ![Docker](https://img.shields.io/badge/Deployment-Docker_%2B_Caddy_HTTPS-2496ED?style=flat-square)
 
-Artefak lengkap penelitian skripsi meliputi naskah laporan, skema & cadangan database vektor (`pgvector`), alur kerja otomasi (`n8n`), skrip pengujian evaluasi (`Hit@k`, `MRR`, dan `RAGAS`), konfigurasi `Docker`, dan *widget* percakapan untuk asisten virtual **Retrieval-Augmented Generation (RAG)** pada layanan Front Office **Sanctoo Suites & Villas** (Ubud, Bali).
+Artefak lengkap penelitian skripsi—mencakup naskah laporan, skema & cadangan database vektor (`pgvector`), alur kerja otomasi (`n8n`), skrip pengujian evaluasi (`Hit@k`, `MRR`, dan `RAGAS`), konfigurasi `Docker`, serta *widget* percakapan—untuk asisten virtual **Retrieval-Augmented Generation (RAG)** pada layanan Front Office **Sanctoo Suites & Villas** (Ubud, Bali).
 
 <p align="center">
   <img src="assets/demo-chatbot.jpg" alt="Antarmuka Website dan Chat Widget Sanctoo Suites & Villas" width="880"><br>
@@ -19,10 +19,10 @@ Artefak lengkap penelitian skripsi meliputi naskah laporan, skema & cadangan dat
 * **Naskah Skripsi (PDF):** [`docs/SKRIPSI_Sanctoo_RAG.pdf`](docs/SKRIPSI_Sanctoo_RAG.pdf)
 * **Dataset (1.301 Q&A) & Uji 120 Soal:** [`frontend/knowledge_base_sanctoo.csv`](frontend/knowledge_base_sanctoo.csv) | [`pengujian/`](pengujian/)
 
-## Arsitektur & Peta File
-1. **Sinkronisasi (*Workflow 1*):** Membaca 1.301 Q&A dwibahasa (651 ID & 650 EN, 7 kategori) dari Google Sheets (`Knowledge_Base`), *batching* per 50 baris (*Loop Over Items*), vektorisasi 3.072 dimensi via `gemini-embedding-001`, dan *upsert* ke PostgreSQL 17 (`pgvector`).
-2. **Interaksi RAG (*Workflow 2 & 3*):** *Workflow 2* (`AI Agent` + `Postgres PGVector Store` + `Simple Memory`) sebagai arsitektur utama dan *Workflow 3* (`Question and Answer Chain` dengan *retrieval* wajib) sebagai pembanding evaluasi 120 soal, dilengkapi *guardrails* & kontak resmi Front Office (`+62 361 4711222` / WhatsApp).
-3. **Struktur Folder:** `assets/` (gambar antarmuka), `database/` (`schema.sql` & `backup_knowledge_base_sanctoo.sql`), `deployment/` (`docker-compose.yml`, `Caddyfile`, `.env.example`), `docs/` (PDF & DOCX skripsi), `frontend/` (`chatbot-widget.html` & 3 CSV), `pengujian/` (dataset 120 soal, skrip `Hit@k`/`MRR`/`RAGAS`, & hasil Excel), `workflows/` (file JSON n8n).
+## Arsitektur & Peta Artefak
+1. **Sinkronisasi (*Workflow 1*):** Membaca 1.301 Q&A dwibahasa (651 ID & 650 EN pada 7 kategori) dari Google Sheets (`Knowledge_Base`), *batching* per 50 baris (*Loop Over Items*), vektorisasi 3.072 dimensi via `gemini-embedding-001`, dan *upsert* ke PostgreSQL 17 (`pgvector`).
+2. **Interaksi RAG (*Workflow 2 & 3*):** *Workflow 2* (`AI Agent` + `Postgres PGVector Store` + `Simple Memory`) sebagai arsitektur utama dan *Workflow 3* (`Question and Answer Chain` dengan *retrieval* wajib sebelum generasi jawaban) sebagai pembanding evaluasi 120 soal, dilengkapi *guardrails* & kontak resmi Front Office (`+62 361 4711222` / WhatsApp).
+3. **Navigasi Folder:** `assets/` (gambar antarmuka), `database/` (`schema.sql` & `backup_knowledge_base_sanctoo.sql`), `deployment/` (`docker-compose.yml`, `Caddyfile`, `.env.example`), `docs/` (PDF & DOCX skripsi), `frontend/` (`chatbot-widget.html` & 3 CSV), `pengujian/` (`dataset_120_pertanyaan.csv`, `uji_dan_evaluasi_120_soal.py`, `uji_ragas.py`, & hasil Excel), `workflows/` (file JSON n8n).
 
 ## Ringkasan Hasil Evaluasi
 
